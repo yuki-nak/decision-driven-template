@@ -7,7 +7,7 @@ status: open              # open / decided / superseded
 owner: オーナー            # 決める人の役割
 due:                      # 決める期限（YYYY-MM-DD）
 decided_at:               # 決めた日（YYYY-MM-DD）
-decided_by:               # 決めた人の役割。人間だけが決める
+decided_by:               # 決めた人を1人（役割があれば添える）。人間だけが決める
 recorded_by:              # 記録した人の役割、またはAIエージェントの名前
 evidence:                 # 承認の根拠の場所（対話の日付、PR、議事録）。記録した人と決めた人が違うときは必須
 supersedes:               # この記録が覆す前の記録のID

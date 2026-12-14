@@ -48,7 +48,7 @@
 | status | open / decided / superseded |
 | owner | 決める人の役割 |
 | due | 決める期限 |
-| decided_at、decided_by | 決めた日と、決めた人の役割（人間） |
+| decided_at、decided_by | 決めた日と、決めた人（人間を1人。役割があれば添える。`AGENTS.md` の「決める人をはっきりさせる」） |
 | recorded_by | 記録した人の役割、またはAIエージェントの名前 |
 | evidence | 承認の根拠の場所。記録した人と決めた人が違うときは必須 |
 | supersedes | この記録が覆す前の記録のID |
