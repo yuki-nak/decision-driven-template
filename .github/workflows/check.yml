@@ -18,19 +18,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: project/
-        run: |
-          python3 tools/build_index.py --root project --check
-          python3 tools/validate.py --root project
-          python3 tools/report.py --root project --check
+        run: python3 tools/check.py --root project --check
       - name: examples/sample-project/
-        run: |
-          python3 tools/build_index.py --root examples/sample-project --check
-          python3 tools/validate.py --root examples/sample-project --strict
-          python3 tools/report.py --root examples/sample-project --check
+        run: python3 tools/check.py --root examples/sample-project --check --strict
       - name: examples/agile-sample/
-        run: |
-          python3 tools/build_index.py --root examples/agile-sample --check
-          python3 tools/validate.py --root examples/agile-sample --strict
-          python3 tools/report.py --root examples/agile-sample --check
+        run: python3 tools/check.py --root examples/agile-sample --check --strict
       - name: tests
         run: python3 -m unittest discover -s tests -v

@@ -44,10 +44,9 @@
 | `project/report/report.json`、`report.html` | `python3 tools/report.py` |
 | `project/report/report-<スプリントID>.*` | `python3 tools/report.py --sprint <スプリントID>` |
 
-- 検証：`python3 tools/validate.py`。エラーがない状態でコミットする。
-- まとめて回す：`python3 tools/check.py`（索引・検証・レポートを、この順に回す。`--check` なら書かずに一致だけを確かめる）。
+- 記録を変えたら：`python3 tools/check.py`（索引・検証・レポートを、この順に回す。`--check` なら書かずに一致だけを確かめる）。エラーがない状態でコミットする。
 - テスト：`python3 -m unittest discover -s tests`。
-- CI（`.github/workflows/check.yml`）が、生成物が入力と一致するかと、検証とテストを確かめる。CIが走らない置き場（Gitで管理していないフォルダ）では、記録を変えるたびに `python3 tools/check.py` を回す。
+- CI（`.github/workflows/check.yml`）が、`tools/check.py --check` とテストを回す。CIが走らない置き場では、記録を変えるたびに `python3 tools/check.py` を回す。
 
 ## 費用
 
@@ -89,9 +88,7 @@
 
 実プロジェクトの記録（`project/`）には、決めた人の名前を書く（「決める人をはっきりさせる」）。それ以外の個人情報（メールアドレスなど）は書かない。
 
-どこにも、内部URL、APIキー、トークンを書かない。
-
-記録（`project/` の .md、.csv、.json）には、URL、PCの絶対パス（`C:\…`、`\\サーバー\…`、`/Users/…`、`/home/…`）、メールアドレスを書かない。ファイルの場所は `project/` からの相対パスで、外部の仕組みの記録は番号や題名で書く。`tools/validate.py` がエラーにする。公開のURLを書く必要があるときだけ、`plan.json` の `allowed_url_hosts` にホスト名を足す。
+どこにも、内部URL、PCの絶対パス、APIキー、トークンを書かない。ファイルの場所は `project/` からの相対パスで、外部の仕組みの記録は番号や題名で書く。記録（`project/`）にURL、絶対パス、メールアドレスがあれば、`tools/validate.py` がエラーにする。公開のURLだけは、`plan.json` の `allowed_url_hosts` にホスト名を足せば書ける。
 
 ## まだ確かめていないこと
 

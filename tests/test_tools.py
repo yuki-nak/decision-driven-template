@@ -479,21 +479,15 @@ class TestLocalFolder(Sandbox):
         self.add_line("report/report.json", "https://example.invalid/")
         self.assertEqual(self.errors()[0], [])
 
-    def test_sync_copies_and_lock_files_warn(self):
-        for name in ("tasks (1).csv", "tasks-PC01.csv", "plan - コピー.json", "~$wbs.csv"):
-            with self.subTest(name=name):
-                self.tearDown()
-                self.setUp()
-                shutil.copy(self.root / "tasks.csv", self.root / name)
-                self.assertTrue(any(w.startswith(name) for w in self.errors()[1]), name)
-
-    def test_unrelated_files_do_not_warn(self):
-        shutil.copy(self.root / "tasks.csv", self.root / "taskforce.csv")
+    def test_copies_are_not_read(self):
+        """同期の競合などでできた写しは正本ではない。ツールは決まった名前のファイルだけを読む。"""
+        shutil.copy(self.root / "tasks.csv", self.root / "tasks (1).csv")
+        (self.root / "tasks (1).csv").write_text("壊れた写し", encoding="utf-8")
+        dr = (self.root / "decisions" / "dr-0003.md").read_text(encoding="utf-8")
+        (self.root / "decisions" / "dr-0003-PC01.md").write_text(dr.replace("DR-0003", "DR-0099"),
+                                                                  encoding="utf-8")
         self.assertEqual(self.errors(), ([], []))
-
-    def test_conflict_copy_of_decision(self):
-        shutil.copy(self.root / "decisions" / "dr-0003.md", self.root / "decisions" / "dr-0003-PC01.md")
-        self.assertTrue(any("同期の競合" in e for e in self.errors()[0]))
+        self.assertEqual(build_index.main(["--root", str(self.root), "--check"]), 0)
 
     def test_non_utf8_csv(self):
         p = self.root / "tasks.csv"
