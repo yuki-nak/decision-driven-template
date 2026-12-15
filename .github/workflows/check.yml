@@ -1,7 +1,7 @@
 name: check
 
 # 決定記録・タスク・WBS・レポートが、互いに矛盾していないかを確かめる。
-# 生成物（index.csv、report.json、report.html）は、手で直さず、道具で作り直してコミットする。
+# 生成物（index.csv、report.json、report.html）は、手で直さず、ツールで作り直してコミットする。
 on:
   push:
   pull_request:

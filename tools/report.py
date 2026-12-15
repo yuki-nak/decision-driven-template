@@ -469,10 +469,10 @@ def render(report):
 
     walls = plan["walls"]
     extra = {"cost": cost_line(d.get("costs"))}
-    qcd = "".join(f'<tr><th style="width:5em">{label}</th><td><div class="muted">壁：{esc(walls.get(key, "未定"))}</div>'
+    qcd = "".join(f'<tr><th style="width:5em">{label}</th><td><div class="muted">制約：{esc(walls.get(key, "未定"))}</div>'
                   f'{extra.get(key, "")}{judgment_block(j.get(key), cur)}</td></tr>'
                   for key, label in (("quality", "品質"), ("delivery", "納期"), ("cost", "費用")))
-    out.append(f'<div class="card"><h2>QCD（壁と評価）</h2><table>{qcd}</table></div>')
+    out.append(f'<div class="card"><h2>QCD（制約と評価）</h2><table>{qcd}</table></div>')
 
     rows = "".join(f'<tr><td class="id">{esc(x["wbs"])}</td><td>{esc(x["title"])}</td>'
                    f'<td>{esc(STATUS_LABEL.get(x["status"], x["status"]))}</td>'

@@ -1,4 +1,4 @@
-"""道具のテスト。python3 -m unittest discover -s tests"""
+"""ツールのテスト。python3 -m unittest discover -s tests"""
 import json
 import pathlib
 import shutil

@@ -20,7 +20,7 @@ Claude のプロジェクトの指示に貼る文章の案。`AGENTS.md` と `CL
 
 - コマンドは `python3 tools/check.py`（`python3` がなければ `python` か `py -3`）。
 - 失敗したら、メッセージに従って記録を直し、通るまで回します。通ったことを利用者に伝えます。
-- 生成物（`project/decisions/index.csv`、`project/report/`）は手で書きません。道具を回せないときは、記録の変更だけを行い、利用者に `tools/check.py` を回してもらうよう伝えます。
+- 生成物（`project/decisions/index.csv`、`project/report/`）は手で書きません。ツールを回せないときは、記録の変更だけを行い、利用者に `tools/check.py` を回してもらうよう伝えます。
 - 写しに見えるファイル（`tasks (1).csv` など）の警告が出たら、勝手にまとめず、中身の違いを利用者に示して、どちらを残すかを聞きます。
 
 **記録に書かないもの。**

@@ -93,7 +93,7 @@ def check_files(root, plan):
     names = {p.name for p in root.iterdir() if p.is_file()} if root.exists() else set()
     for name in sorted(names):
         if name.startswith("~$"):
-            warnings.append(f"{name}: ほかのアプリが {name[2:]} を開いている印がある。保存して閉じてから道具を回す")
+            warnings.append(f"{name}: ほかのアプリが {name[2:]} を開いている印がある。保存して閉じてからツールを回す")
             continue
         for src in INPUTS:
             stem, suffix = src.rsplit(".", 1)
