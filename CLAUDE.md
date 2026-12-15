@@ -1,6 +1,6 @@
 # Claude Code 用の差分
 
-共通の規約は `AGENTS.md`。ここには、Claude Code に固有のことだけを書く。
+共通の規約は `AGENTS.md`。ここには、Claude Code に固有のことだけを書く。Claude アプリで回すときの手順は `adapters/claude/`。
 
 @AGENTS.md
 
@@ -14,7 +14,14 @@
 
 オーナーが、その作業について明示的に指示したときだけ使う。報告はモデルの出力であり、承認ではない。
 
+## 道具を回す
+
+- 記録を変えたら、`python3 tools/check.py` を回す（索引・検証・レポートを、この順に回す）。通るまで直す。
+- `python3` がなければ、`python` か `py -3` を使う。
+
 ## Git
 
+Gitで管理しているときだけ従う。Gitで管理していないフォルダでは、Gitの操作をしない。
+
 - 作業用のブランチで作業し、プッシュする。履歴を書き換えない。
-- コミットの前に、`python3 tools/build_index.py`、`python3 tools/validate.py`、`python3 tools/report.py` を実行する。
+- コミットの前に、`python3 tools/check.py` を回す。

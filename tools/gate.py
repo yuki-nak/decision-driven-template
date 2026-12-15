@@ -18,7 +18,7 @@ import re
 import sys
 
 import report
-from common import DECISION_COLUMNS, DEFAULT_ROOT, InputError, WBS_COLUMNS, read_csv
+from common import DECISION_COLUMNS, DEFAULT_ROOT, InputError, WBS_COLUMNS, read_csv, write_text
 
 STATUS_LABEL = {"confirmed": "確定", "partial": "一部決定", "todo": "未着手", "deferred": "後回し"}
 TASK_LABEL = {"todo": "未着手", "doing": "作業中", "done": "完了", "dropped": "中止"}
@@ -27,7 +27,7 @@ GATE_DECISION_RE = re.compile(r"^- 判断の決定記録：(DR-\d{4})\s*$", re.M
 
 def expectation(root, filename):
     """決定記録の「期待」の節の最初の段落。なければ空。"""
-    text = (root / "decisions" / filename).read_text(encoding="utf-8")
+    text = (root / "decisions" / filename).read_text(encoding="utf-8-sig")
     m = re.search(r"^## 期待[^\n]*\n+(.+?)(?:\n\n|\n## |\Z)", text, re.S | re.M)
     return " ".join(m.group(1).split()) if m else ""
 
@@ -156,7 +156,7 @@ def main(argv=None):
         print(f"{out} はもうある。作り直すときは --force（記入済みの内容は消える）", file=sys.stderr)
         return 1
     out.parent.mkdir(exist_ok=True)
-    out.write_text(text, encoding="utf-8")
+    write_text(out, text)
     print(f"ゲートのまとめの下書きを書いた: {out}")
     return 0
 

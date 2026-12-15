@@ -1,6 +1,6 @@
 # エージェント共通の規約
 
-このリポジトリで作業するAIエージェント（Claude Code、Copilot Studio、そのほか）が従う規約。エージェントごとの差分は、`CLAUDE.md`（Claude Code）と `adapters/copilot-studio/`（Copilot Studio）に置く。進め方の全体は `docs/guide.md`。
+このリポジトリで作業するAIエージェント（Claude Code、Claude アプリ、Copilot Studio、そのほか）が従う規約。エージェントごとの差分は、`CLAUDE.md`（Claude Code）、`adapters/claude/`（Claude アプリ）、`adapters/copilot-studio/`（Copilot Studio）に置く。進め方の全体は `docs/guide.md`。
 
 ## 最初に読むもの
 
@@ -40,8 +40,9 @@
 | `project/report/report-<スプリントID>.*` | `python3 tools/report.py --sprint <スプリントID>` |
 
 - 検証：`python3 tools/validate.py`。エラーがない状態でコミットする。
+- まとめて回す：`python3 tools/check.py`（索引・検証・レポートを、この順に回す。`--check` なら書かずに一致だけを確かめる）。
 - テスト：`python3 -m unittest discover -s tests`。
-- CI（`.github/workflows/check.yml`）が、生成物が入力と一致するかと、検証とテストを確かめる。
+- CI（`.github/workflows/check.yml`）が、生成物が入力と一致するかと、検証とテストを確かめる。CIが走らない置き場（Gitで管理していないフォルダ）では、記録を変えるたびに `python3 tools/check.py` を回す。
 
 ## 費用
 
@@ -84,6 +85,8 @@
 実プロジェクトの記録（`project/`）には、決めた人の名前を書く（「決める人をはっきりさせる」）。それ以外の個人情報（メールアドレスなど）は書かない。
 
 どこにも、内部URL、APIキー、トークンを書かない。
+
+記録（`project/` の .md、.csv、.json）には、URL、PCの絶対パス（`C:\…`、`\\サーバー\…`、`/Users/…`、`/home/…`）、メールアドレスを書かない。ファイルの場所は `project/` からの相対パスで、外部の仕組みの記録は番号や題名で書く。`tools/validate.py` がエラーにする。公開のURLを書く必要があるときだけ、`plan.json` の `allowed_url_hosts` にホスト名を足す。
 
 ## まだ確かめていないこと
 

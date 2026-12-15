@@ -37,7 +37,7 @@ import sys
 
 from common import (DECISION_COLUMNS, DEFAULT_ROOT, InputError, TASK_COLUMNS, TASK_STATUS, WBS_COLUMNS,
                     cost_limit, decision_sprint, file_id, read_costs, read_csv, read_json, sprint_at,
-                    sprints_of, wbs_key)
+                    sprints_of, wbs_key, write_text)
 
 SCHEMA_VERSION = "1.0.0"
 INPUTS = {
@@ -587,7 +587,7 @@ def main(argv=None):
         return 0
     out_dir.mkdir(exist_ok=True)
     for n, text in files.items():
-        (out_dir / n).write_text(text, encoding="utf-8")
+        write_text(out_dir / n, text)
     print(f"レポートを書いた: {out_dir}/{stem}.json、{stem}.html")
     return 0
 

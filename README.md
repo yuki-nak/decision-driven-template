@@ -13,7 +13,7 @@ LLMと一緒に、**意思決定を中心に**プロジェクトを進めるた�
 
 ## 状態
 
-v0（試作）。ゲートとスプリントの運用と、Copilot Studio での手順は、まだ実際には確かめていない（`docs/guide.md`、`adapters/copilot-studio/`）。
+v0（試作）。ゲートとスプリントの運用と、Claude アプリ・Copilot Studio での手順は、まだ実際には確かめていない（`docs/guide.md`、`adapters/claude/`、`adapters/copilot-studio/`）。
 
 ## 始め方
 
@@ -35,7 +35,15 @@ python3 tools/validate.py
 python3 tools/report.py
 ```
 
+3つをまとめて回すなら：
+
+```bash
+python3 tools/check.py
+```
+
 `project/report/report.html` を開くと、現在地が見える。
+
+Gitで管理しないPCのフォルダで回すときは、記録を変えるたびに `tools/check.py` を回す（CIの代わり）。Claude アプリで回すなら `adapters/claude/` を見る。
 
 まず `examples/sample-project/`（架空の例）を見ると、決定 → タスク → 結果 → 決定の見直し、の流れが分かる。スプリントで回すなら、`examples/agile-sample/`（架空の例）と、`docs/guide.md` の「スプリント」を見る。
 
@@ -44,12 +52,13 @@ python3 tools/report.py
 ```
 AGENTS.md              エージェント共通の規約
 CLAUDE.md              Claude Code 用の差分
+adapters/claude/       Claude アプリとPCのフォルダで回す手順（案）
 adapters/copilot-studio/  Copilot Studio と Microsoft 365 で回す手順（案）
 docs/guide.md          進め方（記録の形、サイクル、ゲート、スプリント）
 project/               あなたのプロジェクト（空で始まる）
 examples/sample-project/  架空の例
 examples/agile-sample/    架空の例（スプリントで回す）
-tools/                 索引・検証・レポート・ゲートのまとめの道具
+tools/                 索引・検証・レポート・ゲートのまとめの道具（check.py で一度に回す）
 tests/                 道具のテスト
 .github/workflows/     CI（記録の整合、生成物の一致、テスト）
 ```

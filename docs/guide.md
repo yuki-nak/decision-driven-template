@@ -163,7 +163,12 @@ tasks.csv はタスク管理ではなく、**決定と結果をつなぐ台帳**
 
 ## Git以外の置き場
 
-正本はGit（とCI）に置く。Microsoft 365 で回す手順は `adapters/copilot-studio/README.md`。
+正本は、Git（とCI）か、PCのフォルダに置く。
+
+- **PCのフォルダ**：CIが走らないので、記録を変えるたびに `python3 tools/check.py` を回す。ほかのPCと同期しているフォルダでは、同時に同じファイルを直さない。写しに見えるファイルや、表計算ソフトが開いている印のファイルは、`tools/validate.py` が警告する。Claude アプリで回す手順は `adapters/claude/README.md`。
+- **Microsoft 365**：Copilot Studio で回す手順は `adapters/copilot-studio/README.md`。
+
+どの置き場でも、記録に URL、PCの絶対パス、メールアドレスを書かない（`AGENTS.md` の「書かないこと」）。
 
 ## このテンプレートの由来
 

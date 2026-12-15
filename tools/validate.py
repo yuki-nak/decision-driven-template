@@ -27,6 +27,12 @@
              期間がほかのスプリントと重ならないこと、タスクの sprint がスプリントにあること、
              status が「未」でなければ、ゲートと同じく、まとめと判断の決定記録があること
              （スプリントのレビューはゲートとして扱う）
+  書かないもの 記録（.md、.csv、.json。report/ と生成物を除く）に、URL、PCの絶対パス
+             （C:\\…、\\\\サーバー\\…、/Users/…、/home/…）、メールアドレスがないこと。
+             公開のURLだけは、plan.json の allowed_url_hosts にホスト名を足せば書ける
+  ファイル   UTF-8で読めること、
+             （警告）入力の写しに見えるファイル（tasks (1).csv、tasks-PC名.csv など）や、
+             表計算ソフトなどが開いている印のファイル（~$tasks.csv など）がないこと
 """
 import argparse
 import pathlib
@@ -41,15 +47,71 @@ DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 REQUIRED = ("id", "title", "wbs", "category", "status", "owner")
 
+INPUTS = ("tasks.csv", "wbs.csv", "plan.json", "costs.csv", "judgments.json")
+GENERATED = {pathlib.Path("decisions", "index.csv")}
+TEXT_SUFFIXES = (".md", ".csv", ".json")
+URL_RE = re.compile(r"\b([a-zA-Z][a-zA-Z0-9+.-]*)://([^/\s\"'<>)）」、。]*)")
+LEAKS = (
+    (re.compile(r"(?<![A-Za-z0-9])[A-Za-z]:[\\/][^\s]"), "PCの絶対パス"),
+    (re.compile(r"(?<!\\)\\\\[^\\\s]+\\"), "共有フォルダのパス"),
+    (re.compile(r"(?<![\w.~])/(?:Users|home)/[^/\s]+"), "PCの絶対パス"),
+    (re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"), "メールアドレス"),
+)
+
+
+def record_files(root):
+    """記録のファイル（生成物と report/ を除く .md、.csv、.json）。"""
+    for p in sorted(root.rglob("*")):
+        rel = p.relative_to(root)
+        if not p.is_file() or p.suffix.lower() not in TEXT_SUFFIXES or rel.parts[0] == "report" \
+                or rel in GENERATED or p.name.startswith("~$"):
+            continue
+        yield p, rel
+
+
+def check_files(root, plan):
+    """書かないもの（URL、絶対パス、メールアドレス）と、読めないファイル・写し・開いたままのファイル。"""
+    errors, warnings = [], []
+    allowed = {h.lower() for h in plan.get("allowed_url_hosts") or [] if isinstance(h, str)}
+    for p, rel in record_files(root):
+        try:
+            text = p.read_text(encoding="utf-8-sig")
+        except UnicodeDecodeError:
+            errors.append(f"{rel.as_posix()}: UTF-8で読めない（表計算ソフトなら「CSV UTF-8」で保存し直す）")
+            continue
+        for n, line in enumerate(text.splitlines(), start=1):
+            where = f"{rel.as_posix()}:{n}"
+            for m in URL_RE.finditer(line):
+                host = m.group(2).rsplit("@", 1)[-1].split(":")[0].lower()
+                if m.group(1).lower() not in ("http", "https") or host not in allowed:
+                    errors.append(f"{where}: URL（{m.group(1)}://{host}…）を書かない。"
+                                  "番号や題名で書く（公開のURLなら plan.json の allowed_url_hosts に足す）")
+            rest = URL_RE.sub("", line)
+            for pattern, what in LEAKS:
+                if pattern.search(rest):
+                    errors.append(f"{where}: {what}を書かない（場所は project/ からの相対パスや番号で書く）")
+    names = {p.name for p in root.iterdir() if p.is_file()} if root.exists() else set()
+    for name in sorted(names):
+        if name.startswith("~$"):
+            warnings.append(f"{name}: ほかのアプリが {name[2:]} を開いている印がある。保存して閉じてから道具を回す")
+            continue
+        for src in INPUTS:
+            stem, suffix = src.rsplit(".", 1)
+            if name != src and name.lower().endswith("." + suffix) and re.match(
+                    rf"{re.escape(stem)}(?:[\s_\-(（]|\.[^.]+\.)", name, re.I):
+                warnings.append(f"{name}: {src} の写し（同期の競合など）に見える。"
+                                f"中身を確かめて {src} にまとめ、写しを消す")
+    return errors, warnings
+
 
 def validate(root):
-    errors, warnings = [], []
     try:
         wbs_rows = read_csv(root / "wbs.csv", WBS_COLUMNS)
         task_rows = read_csv(root / "tasks.csv", TASK_COLUMNS)
         plan = read_json(root / "plan.json")
     except InputError as e:
         return [str(e)], []
+    errors, warnings = check_files(root, plan)
 
     # WBS
     wbs = {}
@@ -66,7 +128,7 @@ def validate(root):
     decisions = {}
     for name, fm in load_decision_files(root):
         if fm is None:
-            errors.append(f"{name}: frontmatter がない、または閉じていない")
+            errors.append(f"{name}: frontmatter がない、閉じていない、またはUTF-8で読めない")
             continue
         e = lambda msg: errors.append(f"{name}: {msg}")
         for key in REQUIRED:
@@ -76,7 +138,7 @@ def validate(root):
         if not re.fullmatch(r"DR-\d{4}", rid):
             e(f"id の形式が違う（{rid!r}。DR-0001 の形）")
         elif name != f"dr-{rid[3:]}.md":
-            e(f"id（{rid}）とファイル名が合わない")
+            e(f"id（{rid}）とファイル名が合わない（写しや同期の競合なら、中身を確かめて1つにまとめる）")
         if rid in decisions:
             e(f"id {rid} が重複している")
         decisions[rid] = fm
@@ -214,7 +276,7 @@ def validate(root):
             errors.append(f"plan.json: {kind} {gid} は「{status}」なのに、まとめ gates/{gid}.md がない"
                           f"（python3 tools/gate.py --gate {gid} で下書きを作る）")
             continue
-        m = re.search(r"^- 判断の決定記録：(DR-\d{4})\s*$", summary.read_text(encoding="utf-8"), re.M)
+        m = re.search(r"^- 判断の決定記録：(DR-\d{4})\s*$", summary.read_text(encoding="utf-8-sig"), re.M)
         if not m:
             errors.append(f"gates/{gid}.md: 「- 判断の決定記録：DR-NNNN」の行がない")
         elif decisions.get(m.group(1), {}).get("status") != "decided":
