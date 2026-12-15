@@ -17,7 +17,7 @@ v0（試作）。ゲートとスプリントの運用と、Claude アプリ・Co
 
 ## 始め方
 
-1. このリポジトリを写す（GitHub の「Use this template」、または複製）。
+1. このリポジトリを、プロジェクトのフォルダの中に `pm/` という名前で写す（GitHub の「Use this template」、または複製）。`pm/` はマネジメント（決定、タスク、レポート、ゲート）だけを扱う。実装（コード、データ、成果物の本体）は `pm/` の外に置く（下の「置き方」）。
 2. `project/plan.json` に、プロジェクトの名前、完成の期限と範囲、壁（品質・納期・費用）を書く。
 3. `project/wbs.csv` を、自分のプロジェクトの成果物に直す。
 4. 最初の問いを、`project/decisions/_template.md` を写して起票する。
@@ -46,6 +46,20 @@ python3 tools/check.py
 Gitで管理しないPCのフォルダで回すときは、記録を変えるたびに `tools/check.py` を回す（CIの代わり）。Claude アプリで回すなら `adapters/claude/` を見る。
 
 まず `examples/sample-project/`（架空の例）を見ると、決定 → タスク → 結果 → 決定の見直し、の流れが分かる。スプリントで回すなら、`examples/agile-sample/`（架空の例）と、`docs/guide.md` の「スプリント」を見る。
+
+## 置き方
+
+```
+プロジェクトのフォルダ/
+  pm/              このテンプレート。マネジメントだけを扱う
+    project/       記録（決定、タスク、WBS、計画、レポート）
+    tools/         ツール
+  src/ など        実装。pm/ の外に置く
+```
+
+- 記録から実装を指すときは、`pm/project/` からの相対パス（`../../src/app.py`）か、コミットやPRの番号で書く。
+- 実装と同じGitリポジトリに `pm/` を置くときは、`pm/.github/workflows/check.yml` をリポジトリの直下の `.github/workflows/` に移し、各ステップに `working-directory: pm` を足す（GitHub Actions は直下の `.github/` しか読まない）。
+- Claude Code は、`pm/` の中で作業するときに `pm/CLAUDE.md` を読む。実装の規約は、実装の側に別に置く。
 
 ## 構成
 

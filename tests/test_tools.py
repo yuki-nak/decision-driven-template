@@ -463,6 +463,14 @@ class TestLocalFolder(Sandbox):
         self.add_line("docs/design.md", "結果は docs/requirements.md と sessions/a.md、選択肢 A：B")
         self.assertEqual(self.errors()[0], [])
 
+    def test_paths_outside_pm_are_relative(self):
+        impl = self.tmp / "src"
+        impl.mkdir()
+        (impl / "app.py").write_text("", encoding="utf-8")
+        self.edit("tasks.csv", "docs/requirements.md 2章", "../src/app.py")
+        self.edit("wbs.csv", "docs/design.md", "../src/app.py")
+        self.assertEqual(self.errors()[0], [])
+
     def test_task_ref_is_checked(self):
         self.edit("tasks.csv", "Issue 12（例）", "https://tracker.example.invalid/12")
         self.assertTrue(any(e.startswith("tasks.csv:") and "URL" in e for e in self.errors()[0]))
