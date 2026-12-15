@@ -37,7 +37,7 @@ import sys
 
 from common import (DECISION_COLUMNS, DEFAULT_ROOT, InputError, TASK_COLUMNS, TASK_STATUS, WBS_COLUMNS,
                     cost_limit, decision_sprint, file_id, read_costs, read_csv, read_json, sprint_at,
-                    sprints_of, wbs_key)
+                    sprints_of, wbs_key, write_text)
 
 SCHEMA_VERSION = "1.0.0"
 INPUTS = {
@@ -469,10 +469,10 @@ def render(report):
 
     walls = plan["walls"]
     extra = {"cost": cost_line(d.get("costs"))}
-    qcd = "".join(f'<tr><th style="width:5em">{label}</th><td><div class="muted">壁：{esc(walls.get(key, "未定"))}</div>'
+    qcd = "".join(f'<tr><th style="width:5em">{label}</th><td><div class="muted">制約：{esc(walls.get(key, "未定"))}</div>'
                   f'{extra.get(key, "")}{judgment_block(j.get(key), cur)}</td></tr>'
                   for key, label in (("quality", "品質"), ("delivery", "納期"), ("cost", "費用")))
-    out.append(f'<div class="card"><h2>QCD（壁と評価）</h2><table>{qcd}</table></div>')
+    out.append(f'<div class="card"><h2>QCD（制約と評価）</h2><table>{qcd}</table></div>')
 
     rows = "".join(f'<tr><td class="id">{esc(x["wbs"])}</td><td>{esc(x["title"])}</td>'
                    f'<td>{esc(STATUS_LABEL.get(x["status"], x["status"]))}</td>'
@@ -587,7 +587,7 @@ def main(argv=None):
         return 0
     out_dir.mkdir(exist_ok=True)
     for n, text in files.items():
-        (out_dir / n).write_text(text, encoding="utf-8")
+        write_text(out_dir / n, text)
     print(f"レポートを書いた: {out_dir}/{stem}.json、{stem}.html")
     return 0
 

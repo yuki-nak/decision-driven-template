@@ -10,7 +10,7 @@ Microsoft 365（SharePoint、Teams、Power Automate）とCopilot Studioのエー
 
 ## 構成
 
-| 役割 | 置き場・道具 |
+| 役割 | 置き場・ツール |
 | --- | --- |
 | 正本 | GitHubのリポジトリ（`project/`） |
 | 読むための写し | SharePointのドキュメントライブラリ（`project/` の写し、`report.html`） |

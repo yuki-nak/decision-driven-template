@@ -1,6 +1,6 @@
 # エージェント共通の規約
 
-このリポジトリで作業するAIエージェント（Claude Code、Copilot Studio、そのほか）が従う規約。エージェントごとの差分は、`CLAUDE.md`（Claude Code）と `adapters/copilot-studio/`（Copilot Studio）に置く。進め方の全体は `docs/guide.md`。
+このリポジトリで作業するAIエージェント（Claude Code、Claude アプリ、Copilot Studio、そのほか）が従う規約。エージェントごとの差分は、`CLAUDE.md`（Claude Code）、`adapters/claude/`（Claude アプリ）、`adapters/copilot-studio/`（Copilot Studio）に置く。進め方の全体は `docs/guide.md`。
 
 ## 最初に読むもの
 
@@ -22,6 +22,11 @@
 - `decided_by` には、決めた人を1人書く。役割があれば添える（例：「△△（PM）」）。個人のプロジェクトのように決める人が本人だけのときは、その人を書き、毎回は聞かない。「チーム」「関係者で合意」は決めた人にならない。決めた人が分からないものは決定にせず、問いのまま残す。関係者が複数いるときは、問いに決める人の案を添える（例：「この決定は、PM の△△さんに決めてもらうのが最善です」）。RACI があれば、それを使う。
 - 効果（ROI など）を見込むときは、「期待」に、指標、閾値、確かめる時期（`verify_at`）を書く。
 
+## マネジメントに特化する
+
+- このフォルダ（ふつうは `pm/`）は、マネジメントの記録とツールだけを置く。実装（コード、データ、成果物の本体）のファイルを、この中に作らない。
+- 実装の場所は、`result_ref` や WBS の `file` に、`project/` からの相対パス（`../../src/app.py`）か、コミットやPRの番号で書く。
+
 ## 決定とタスクと結果
 
 - タスクは `project/tasks.csv` に書き、`dr` に元の決定記録（未決の問いを調べるタスクなら、その問い）を必ず書く。タスクは決定記録の中に書かない。
@@ -40,30 +45,31 @@
 | `project/report/report-<スプリントID>.*` | `python3 tools/report.py --sprint <スプリントID>` |
 
 - 検証：`python3 tools/validate.py`。エラーがない状態でコミットする。
+- まとめて回す：`python3 tools/check.py`（索引・検証・レポートを、この順に回す。`--check` なら書かずに一致だけを確かめる）。
 - テスト：`python3 -m unittest discover -s tests`。
-- CI（`.github/workflows/check.yml`）が、生成物が入力と一致するかと、検証とテストを確かめる。
+- CI（`.github/workflows/check.yml`）が、生成物が入力と一致するかと、検証とテストを確かめる。CIが走らない置き場（Gitで管理していないフォルダ）では、記録を変えるたびに `python3 tools/check.py` を回す。
 
 ## 費用
 
 - 実際に支払った金額だけを扱う。工数は書かない。明細は外部の仕組み（会計、経費精算）に任せ、`costs.csv` には月ごとの合計と、その出どころ（`ref`）だけを写す。
 - 各行に `kind`（`capex`：一度きりの支出、`opex`：継続する支出）を書く。どちらか迷うときは、外部の仕組み（会計）の区分に合わせる。
-- 上限は `plan.json` の `cost_limit`（`per`：`month` か `total`、`amount`、任意で `kind`）。壁の文章（`walls.cost`）と食い違わせない。
+- 上限は `plan.json` の `cost_limit`（`per`：`month` か `total`、`amount`、任意で `kind`）。制約の文章（`walls.cost`）と食い違わせない。
 
 ## スプリント
 
 - `plan.json` に `sprints` があれば、スプリントで回す（なければ使わない）。手順は `docs/guide.md` の「スプリント」。
-- 決定記録にスプリントの項目は書かない。所属は日付（確定は `decided_at`、未決は `due`）から道具が導出する。タスクは `tasks.csv` の `sprint` 列に書く。
+- 決定記録にスプリントの項目は書かない。所属は日付（確定は `decided_at`、未決は `due`）からツールが導出する。タスクは `tasks.csv` の `sprint` 列に書く。
 - スプリントの最終日に `python3 tools/gate.py --gate <スプリントID>` でレビューのまとめを作り、達成したかを決定記録で確定してから、`sprints` の `status` を変える。
 - 判断の欄で今のスプリントの件数を書くときは、「このスプリントで確定した決定がN件」「このスプリントの未決の問いがN件」「このスプリントの残りのタスクがN件」の言い回しにする。
 
 ## 判断の欄（judgments.json）の書き方
 
-レポートの数字は道具が導出する。エージェントが書くのは、判断の欄（要約、品質・納期・費用の評価、リスク）だけ。
+レポートの数字はツールが導出する。エージェントが書くのは、判断の欄（要約、品質・納期・費用の評価、リスク）だけ。
 
 1. `python3 tools/report.py --derive` の出力と `project/plan.json` を読む。
 2. `judgments.json` を、例（`examples/sample-project/judgments.json`）と同じ形で書く。`rating` は `ok` / `caution` / `bad`。要約は400字、品質・納期・費用は200字、リスクは1項目120字まで。
-3. 数字は、導出値と計画の値だけを使う。計算し直さない。件数は、次の言い回しで書く（道具が導出値と照合する）：「N件のうちM件が確定」「未決の問いがN件」「期限切れの問いがN件」「残りのタスクがN件」。
-   費用は、`costs.csv` と `cost_limit` からの導出値だけで評価する。記録か上限がなければ `caution` にし、未記録であることを書く（`ok` は道具が通さない）。見込みや試算を評価の根拠にするときは、それを確かめるタスクを起こす。
+3. 数字は、導出値と計画の値だけを使う。計算し直さない。件数は、次の言い回しで書く（ツールが導出値と照合する）：「N件のうちM件が確定」「未決の問いがN件」「期限切れの問いがN件」「残りのタスクがN件」。
+   費用は、`costs.csv` と `cost_limit` からの導出値だけで評価する。記録か上限がなければ `caution` にし、未記録であることを書く（`ok` はツールが通さない）。見込みや試算を評価の根拠にするときは、それを確かめるタスクを起こす。
 4. `meta` の `assessed_by` に自分の名前、`assessed_at` に日付、`based_on` に `python3 tools/report.py --print-inputs` の出力を書く。`confirmed_by` と `confirmed_at` は空にする。確認は人間が行う。
 5. `python3 tools/report.py` が検査に通ることを確かめる。
 
@@ -84,6 +90,8 @@
 実プロジェクトの記録（`project/`）には、決めた人の名前を書く（「決める人をはっきりさせる」）。それ以外の個人情報（メールアドレスなど）は書かない。
 
 どこにも、内部URL、APIキー、トークンを書かない。
+
+記録（`project/` の .md、.csv、.json）には、URL、PCの絶対パス（`C:\…`、`\\サーバー\…`、`/Users/…`、`/home/…`）、メールアドレスを書かない。ファイルの場所は `project/` からの相対パスで、外部の仕組みの記録は番号や題名で書く。`tools/validate.py` がエラーにする。公開のURLを書く必要があるときだけ、`plan.json` の `allowed_url_hosts` にホスト名を足す。
 
 ## まだ確かめていないこと
 

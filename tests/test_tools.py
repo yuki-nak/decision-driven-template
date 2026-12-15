@@ -1,4 +1,4 @@
-"""道具のテスト。python3 -m unittest discover -s tests"""
+"""ツールのテスト。python3 -m unittest discover -s tests"""
 import json
 import pathlib
 import shutil
@@ -10,6 +10,7 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tools"))
 
 import build_index  # noqa: E402
+import check  # noqa: E402
 import gate  # noqa: E402
 import report  # noqa: E402
 import validate  # noqa: E402
@@ -419,6 +420,118 @@ class TestCosts(Sandbox):
 
     def test_gate_draft_has_cost_row(self):
         self.assertIn("| 費用 | 実績は未記録（costs.csv）。上限は未設定 |", gate.render(self.root, "G2"))
+
+
+class TestLocalFolder(Sandbox):
+    """CIのない置き場（ローカルのフォルダ、同期されたフォルダ）で起きやすいこと。"""
+
+    def add_line(self, rel, line):
+        p = self.root / rel
+        p.write_text(p.read_text(encoding="utf-8") + line + "\n", encoding="utf-8")
+
+    def test_url_is_rejected(self):
+        self.add_line("sessions/2026-11-02_キックオフ.md", "資料は https://intra.example.invalid/a にある")
+        self.assertTrue(any("URL" in e and "intra.example.invalid" in e for e in self.errors()[0]))
+
+    def test_allowed_public_host(self):
+        self.add_line("decisions/dr-0001.md", "参考：https://docs.python.org/3/")
+        self.assertTrue(any("URL" in e for e in self.errors()[0]))
+        plan = json.loads((self.root / "plan.json").read_text(encoding="utf-8"))
+        plan["allowed_url_hosts"] = ["docs.python.org"]
+        (self.root / "plan.json").write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+        self.assertEqual(self.errors()[0], [])
+
+    def test_other_schemes_are_rejected_even_if_allowed(self):
+        self.add_line("decisions/dr-0001.md", "file://docs.python.org/x")
+        plan = json.loads((self.root / "plan.json").read_text(encoding="utf-8"))
+        plan["allowed_url_hosts"] = ["docs.python.org"]
+        (self.root / "plan.json").write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+        self.assertTrue(any("URL" in e for e in self.errors()[0]))
+
+    def test_absolute_paths_and_mail_are_rejected(self):
+        for line, what in (("結果は C:\\Users\\someone\\a.xlsx", "PCの絶対パス"),
+                           ("結果は \\\\server\\share\\a.xlsx", "共有フォルダのパス"),
+                           ("結果は /Users/someone/a.xlsx", "PCの絶対パス"),
+                           ("連絡は someone@example.com へ", "メールアドレス")):
+            with self.subTest(what=what):
+                self.tearDown()
+                self.setUp()
+                self.add_line("docs/design.md", line)
+                self.assertTrue(any(what in e for e in self.errors()[0]), line)
+
+    def test_relative_paths_pass(self):
+        self.add_line("docs/design.md", "結果は docs/requirements.md と sessions/a.md、選択肢 A：B")
+        self.assertEqual(self.errors()[0], [])
+
+    def test_paths_outside_pm_are_relative(self):
+        impl = self.tmp / "src"
+        impl.mkdir()
+        (impl / "app.py").write_text("", encoding="utf-8")
+        self.edit("tasks.csv", "docs/requirements.md 2章", "../src/app.py")
+        self.edit("wbs.csv", "docs/design.md", "../src/app.py")
+        self.assertEqual(self.errors()[0], [])
+
+    def test_task_ref_is_checked(self):
+        self.edit("tasks.csv", "Issue 12（例）", "https://tracker.example.invalid/12")
+        self.assertTrue(any(e.startswith("tasks.csv:") and "URL" in e for e in self.errors()[0]))
+
+    def test_report_is_not_scanned(self):
+        self.add_line("report/report.json", "https://example.invalid/")
+        self.assertEqual(self.errors()[0], [])
+
+    def test_sync_copies_and_lock_files_warn(self):
+        for name in ("tasks (1).csv", "tasks-PC01.csv", "plan - コピー.json", "~$wbs.csv"):
+            with self.subTest(name=name):
+                self.tearDown()
+                self.setUp()
+                shutil.copy(self.root / "tasks.csv", self.root / name)
+                self.assertTrue(any(w.startswith(name) for w in self.errors()[1]), name)
+
+    def test_unrelated_files_do_not_warn(self):
+        shutil.copy(self.root / "tasks.csv", self.root / "taskforce.csv")
+        self.assertEqual(self.errors(), ([], []))
+
+    def test_conflict_copy_of_decision(self):
+        shutil.copy(self.root / "decisions" / "dr-0003.md", self.root / "decisions" / "dr-0003-PC01.md")
+        self.assertTrue(any("同期の競合" in e for e in self.errors()[0]))
+
+    def test_non_utf8_csv(self):
+        p = self.root / "tasks.csv"
+        p.write_bytes(p.read_text(encoding="utf-8-sig").encode("cp932"))
+        errors = self.errors()[0]
+        self.assertTrue(any("UTF-8で読めない" in e for e in errors))
+        self.assertEqual(report.main(["--root", str(self.root)]), 1)
+
+    def test_bom_in_decision_and_plan(self):
+        for rel in ("decisions/dr-0001.md", "plan.json"):
+            p = self.root / rel
+            p.write_text("\ufeff" + p.read_text(encoding="utf-8"), encoding="utf-8")
+        self.assertEqual(self.errors(), ([], []))
+        self.assertEqual(build_index.main(["--root", str(self.root), "--check"]), 0)
+
+    def test_outputs_use_lf(self):
+        self.assertEqual(report.main(["--root", str(self.root)]), 0)
+        self.assertNotIn(b"\r\n", (self.root / "report" / "report.html").read_bytes())
+        self.assertEqual(gate.main(["--root", str(self.root), "--gate", "G2"]), 0)
+        self.assertNotIn(b"\r\n", (self.root / "gates" / "G2.md").read_bytes())
+
+
+class TestCheck(Sandbox):
+    def test_check_mode_matches_committed(self):
+        self.assertEqual(check.main(["--root", str(self.root), "--check", "--strict"]), 0)
+
+    def test_rebuilds_after_change(self):
+        self.edit("decisions/dr-0007.md", "status: open", "status: open")  # 触るだけ
+        (self.root / "decisions" / "index.csv").write_text("", encoding="utf-8")
+        self.assertEqual(check.main(["--root", str(self.root), "--check"]), 1)
+        self.assertEqual(check.main(["--root", str(self.root)]), 0)
+        self.assertEqual(check.main(["--root", str(self.root), "--check"]), 0)
+
+    def test_stops_before_report_on_error(self):
+        self.edit("tasks.csv", "T-0001,", "T-0001x,")
+        before = (self.root / "report" / "report.json").read_bytes()
+        self.assertEqual(check.main(["--root", str(self.root)]), 1)
+        self.assertEqual((self.root / "report" / "report.json").read_bytes(), before)
 
 
 if __name__ == "__main__":

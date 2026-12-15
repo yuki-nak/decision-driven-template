@@ -11,7 +11,7 @@ import argparse
 import pathlib
 import sys
 
-from common import DECISION_COLUMNS, DEFAULT_ROOT, csv_text, decision_row, load_decision_files
+from common import DECISION_COLUMNS, DEFAULT_ROOT, csv_text, decision_row, load_decision_files, write_text
 
 
 def build(root):
@@ -45,7 +45,7 @@ def main(argv=None):
             return 1
         print(f"OK: {out}（{n}件）は決定記録と一致する")
         return 0
-    out.write_text(text, encoding="utf-8", newline="")
+    write_text(out, text)
     print(f"{n}件 -> {out}")
     return 0
 

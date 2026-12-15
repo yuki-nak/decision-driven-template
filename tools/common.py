@@ -1,4 +1,4 @@
-"""道具に共通の読み書き。標準ライブラリだけを使う。
+"""ツールに共通の読み書き。標準ライブラリだけを使う。
 
 プロジェクトのディレクトリ（既定は project/）は、次のファイルを持つ。
 
@@ -6,7 +6,7 @@
   decisions/index.csv    決定記録の一覧（生成物。tools/build_index.py）
   tasks.csv              決定から派生したタスクと、その実行結果（正本）。期限は問い（決定記録の due）に置く
   wbs.csv                成果物WBS（正本）。決定記録の affects は、この番号で書く
-  plan.json              期限、ゲート、スプリント、壁（QCD）、費用の上限（正本）
+  plan.json              期限、ゲート、スプリント、QCDの制約、費用の上限（正本）
   costs.csv              費用の実績。外部の仕組み（会計、経費精算）の月ごとの合計を写す（正本。任意）
   gates/<ゲートID>.md     ゲートのまとめ（下書きは tools/gate.py）
   judgments.json         レポートの判断の欄（LLMが提案し、人間が確認する）
@@ -19,6 +19,14 @@ import io
 import json
 import pathlib
 import re
+import sys
+
+# 端末やパイプの文字コードで表せない文字があっても、出力で止まらないようにする
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(errors="backslashreplace")
+    except (AttributeError, ValueError):
+        pass
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 DEFAULT_ROOT = REPO / "project"
@@ -51,8 +59,12 @@ class InputError(Exception):
 
 
 def frontmatter(path):
-    """決定記録の先頭の --- で囲まれた部分を、辞書で返す。なければ None。"""
-    lines = pathlib.Path(path).read_text(encoding="utf-8").splitlines()
+    """決定記録の先頭の --- で囲まれた部分を、辞書で返す。なければ、またはUTF-8で読めなければ None。
+    先頭のBOM（エディタが付けることがある）は無視する。"""
+    try:
+        lines = pathlib.Path(path).read_text(encoding="utf-8-sig").splitlines()
+    except UnicodeDecodeError:
+        return None
     if not lines or lines[0] != "---":
         return None
     data = {}
@@ -99,22 +111,26 @@ def read_csv(path, columns):
     path = pathlib.Path(path)
     if not path.exists():
         raise InputError(f"{path}: ファイルがない")
-    with open(path, encoding="utf-8-sig", newline="") as f:
-        reader = csv.DictReader(f)
-        missing = [c for c in columns if c not in (reader.fieldnames or [])]
-        if missing:
-            raise InputError(f"{path}: 列が足りない（{', '.join(missing)}）")
-        rows = []
-        for n, r in enumerate(reader, start=2):
-            if None in r:
-                raise InputError(f"{path}: {n}行目の列が多い（見出しは {len(reader.fieldnames)} 列）")
-            rows.append({k: (v or "").strip() for k, v in r.items()})
-        return rows
+    try:
+        with open(path, encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f)
+            missing = [c for c in columns if c not in (reader.fieldnames or [])]
+            if missing:
+                raise InputError(f"{path}: 列が足りない（{', '.join(missing)}）")
+            rows = []
+            for n, r in enumerate(reader, start=2):
+                if None in r:
+                    raise InputError(f"{path}: {n}行目の列が多い（見出しは {len(reader.fieldnames)} 列）")
+                rows.append({k: (v or "").strip() for k, v in r.items()})
+            return rows
+    except UnicodeDecodeError:
+        raise InputError(f"{path}: UTF-8で読めない。表計算ソフトで保存したときは、"
+                         "「CSV UTF-8」の形式で保存し直す") from None
 
 
 def read_json(path):
     try:
-        return json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+        return json.loads(pathlib.Path(path).read_text(encoding="utf-8-sig"))
     except (OSError, ValueError) as e:
         raise InputError(f"{path}: 読めない（{e}）")
 
@@ -123,6 +139,12 @@ def file_id(path):
     """入力の識別子（sha256の先頭12桁）。改行コードの違いは無視する。"""
     data = pathlib.Path(path).read_bytes().replace(b"\r\n", b"\n")
     return hashlib.sha256(data).hexdigest()[:12]
+
+
+def write_text(path, text):
+    """改行をLFに揃えて、UTF-8で書く。OSによって生成物のバイト列が変わらないようにする。"""
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
 
 
 def wbs_key(w):
