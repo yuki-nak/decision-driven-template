@@ -18,16 +18,16 @@ v0（試作）。ゲートとスプリントの運用と、Claude アプリ・Co
 ## 始め方
 
 1. このリポジトリを、プロジェクトのフォルダの中に `pm/` という名前で写す（GitHub の「Use this template」、または複製）。`pm/` はマネジメント（決定、タスク、レポート、ゲート）だけを扱う。実装（コード、データ、成果物の本体）は `pm/` の外に置く（下の「置き方」）。
-2. `project/plan.json` に、プロジェクトの名前、完成の期限と範囲、QCDの制約（品質・納期・費用）を書く。
-3. `project/wbs.csv` を、自分のプロジェクトの成果物に直す。
-4. 最初の問いを、`project/decisions/_template.md` を写して起票する。
+2. `plan.json` に、プロジェクトの名前、完成の期限と範囲、QCDの制約（品質・納期・費用）を書く。
+3. `wbs.csv` を、自分のプロジェクトの成果物に直す。
+4. 最初の問いを、`decisions/_template.md` を写して起票する。
 5. ツールを回す（索引・検証・レポートを、この順に回す。記録を変えるたびに回す）：
 
 ```bash
 python3 tools/check.py
 ```
 
-`project/report/report.html` を開くと、現在地が見える。
+`report/report.html` を開くと、現在地が見える。
 
 まず `examples/sample-project/`（架空の例）を見ると、決定 → タスク → 結果 → 決定の見直し、の流れが分かる。スプリントで回すなら、`examples/agile-sample/`（架空の例）と、`docs/guide.md` の「スプリント」を見る。
 
@@ -36,13 +36,15 @@ python3 tools/check.py
 ```
 プロジェクトのフォルダ/
   pm/              このテンプレート。マネジメントだけを扱う
-    project/       記録（決定、タスク、WBS、計画、レポート）
-    tools/         ツール
+    decisions/ sessions/ gates/ report/ docs/
+    plan.json wbs.csv tasks.csv costs.csv judgments.json
+    tools/ AGENTS.md CLAUDE.md …
   src/ など        実装。pm/ の外に置く
 ```
 
-- 記録から実装を指すときは、`pm/project/` からの相対パス（`../../src/app.py`）か、コミットやPRの番号で書く。
+- 記録から実装を指すときは、`pm/` からの相対パス（`../src/app.py`）か、コミットやPRの番号で書く。
 - 写したあと、`examples/`、`tests/`、使わない `adapters/` は消してよい。
+- テンプレートの更新を取り込むときは、`tools/`、`AGENTS.md`、`CLAUDE.md`、`docs/guide.md`、`adapters/` を差し替える。記録（上の `decisions/` から `judgments.json` まで）には触らない。
 - 実装と同じGitリポジトリに `pm/` を置くときは、`pm/.github/workflows/check.yml` をリポジトリの直下の `.github/workflows/` に移し、ステップに `working-directory: pm` を足す（GitHub Actions は直下の `.github/` しか読まない）。
 
 ## 構成
@@ -53,7 +55,9 @@ CLAUDE.md              Claude Code 用の差分
 adapters/claude/       Claude アプリとPCのフォルダで回す手順（案）
 adapters/copilot-studio/  Copilot Studio と Microsoft 365 で回す手順（案）
 docs/guide.md          進め方（記録の形、サイクル、ゲート、スプリント）
-project/               あなたのプロジェクト（空で始まる）
+decisions/ sessions/    あなたのプロジェクトの記録（空で始まる）
+plan.json wbs.csv tasks.csv costs.csv judgments.json
+report/                レポート（生成物）
 examples/sample-project/  架空の例
 examples/agile-sample/    架空の例（スプリントで回す）
 tools/                 索引・検証・レポート・ゲートのまとめのツール（check.py で一度に回す）

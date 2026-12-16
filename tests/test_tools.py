@@ -45,7 +45,7 @@ class TestCommitted(unittest.TestCase):
     """コミット済みの生成物が、入力と一致する。"""
 
     def test_index_and_report_match(self):
-        for root in (REPO / "project", SAMPLE, AGILE):
+        for root in (REPO, SAMPLE, AGILE):
             with self.subTest(root=root.name):
                 self.assertEqual(build_index.main(["--root", str(root), "--check"]), 0)
                 self.assertEqual(validate.main(["--root", str(root)]), 0)
@@ -54,7 +54,7 @@ class TestCommitted(unittest.TestCase):
 
 class TestFrontmatter(unittest.TestCase):
     def test_template_comments_are_removed(self):
-        fm = frontmatter(REPO / "project" / "decisions" / "_template.md")
+        fm = frontmatter(REPO / "decisions" / "_template.md")
         self.assertEqual(fm["status"], "open")
         self.assertEqual(fm["evidence"], "")
         self.assertEqual(fm["affects"], "[]")

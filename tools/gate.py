@@ -1,7 +1,7 @@
 """ゲートのまとめ（gates/<ゲートID>.md）の下書きを作る。
 
 使い方:
-  python3 tools/gate.py --gate G1                      # project/gates/G1.md を作る（あれば作らない）
+  python3 tools/gate.py --gate G1                      # gates/G1.md を作る（あれば作らない）
   python3 tools/gate.py --gate G1 --root examples/sample-project
   python3 tools/gate.py --gate G1 --force              # 作り直す（記入済みの内容は消える）
   python3 tools/gate.py --gate G1 --stdout             # ファイルに書かず、標準出力に出す

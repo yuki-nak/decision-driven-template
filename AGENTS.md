@@ -4,9 +4,9 @@
 
 ## 最初に読むもの
 
-1. `project/sessions/` の最新の記録（何が決まり、何が生まれたか）
-2. `project/report/report.html`（現在地）、または `python3 tools/report.py --derive` の出力
-3. `project/decisions/index.csv`（決定の一覧）と `project/tasks.csv`（タスク）
+1. `sessions/` の最新の記録（何が決まり、何が生まれたか）
+2. `report/report.html`（現在地）、または `python3 tools/report.py --derive` の出力
+3. `decisions/index.csv`（決定の一覧）と `tasks.csv`（タスク）
 
 ## 原則
 
@@ -24,12 +24,12 @@
 
 ## マネジメントに特化する
 
-- このフォルダ（ふつうは `pm/`）は、マネジメントの記録とツールだけを置く。実装（コード、データ、成果物の本体）のファイルを、この中に作らない。
-- 実装の場所は、`result_ref` や WBS の `file` に、`project/` からの相対パス（`../../src/app.py`）か、コミットやPRの番号で書く。
+- このリポジトリ（ふつうは `pm/` に置く）は、マネジメントの記録とツールだけを置く。実装（コード、データ、成果物の本体）のファイルを、この中に作らない。
+- 実装の場所は、`result_ref` や WBS の `file` に、`pm/` からの相対パス（`../src/app.py`）か、コミットやPRの番号で書く。
 
 ## 決定とタスクと結果
 
-- タスクは `project/tasks.csv` に書き、`dr` に元の決定記録（未決の問いを調べるタスクなら、その問い）を必ず書く。タスクは決定記録の中に書かない。
+- タスクは `tasks.csv` に書き、`dr` に元の決定記録（未決の問いを調べるタスクなら、その問い）を必ず書く。タスクは決定記録の中に書かない。
 - 期限はタスクに書かず、それが答える問い（決定記録の `due`）に置く。担当や期限の管理は外部のタスク管理（GitHub Issues など）に任せ、`ref` にその場所を書く。
 - タスクが終わったら、`status` を `done` にし、`result`（結果を一文で）と `result_ref`（結果の場所：コミット、PR、ファイル）を書く。やめたときは `dropped` にし、`result` に理由を書く。
 - 結果が決定の前提を崩したら、決定記録を黙って直さない。新しい決定記録を起票し、オーナーに決めてもらう。
@@ -40,9 +40,9 @@
 
 | 生成物 | 作り方 |
 | --- | --- |
-| `project/decisions/index.csv` | `python3 tools/build_index.py` |
-| `project/report/report.json`、`report.html` | `python3 tools/report.py` |
-| `project/report/report-<スプリントID>.*` | `python3 tools/report.py --sprint <スプリントID>` |
+| `decisions/index.csv` | `python3 tools/build_index.py` |
+| `report/report.json`、`report.html` | `python3 tools/report.py` |
+| `report/report-<スプリントID>.*` | `python3 tools/report.py --sprint <スプリントID>` |
 
 - 記録を変えたら：`python3 tools/check.py`（索引・検証・レポートを、この順に回す。`--check` なら書かずに一致だけを確かめる）。エラーがない状態でコミットする。
 - テスト：`python3 -m unittest discover -s tests`。
@@ -65,7 +65,7 @@
 
 レポートの数字はツールが導出する。エージェントが書くのは、判断の欄（要約、品質・納期・費用の評価、リスク）だけ。
 
-1. `python3 tools/report.py --derive` の出力と `project/plan.json` を読む。
+1. `python3 tools/report.py --derive` の出力と `plan.json` を読む。
 2. `judgments.json` を、例（`examples/sample-project/judgments.json`）と同じ形で書く。`rating` は `ok` / `caution` / `bad`。要約は400字、品質・納期・費用は200字、リスクは1項目120字まで。
 3. 数字は、導出値と計画の値だけを使う。計算し直さない。件数は、次の言い回しで書く（ツールが導出値と照合する）：「N件のうちM件が確定」「未決の問いがN件」「期限切れの問いがN件」「残りのタスクがN件」。
    費用は、`costs.csv` と `cost_limit` からの導出値だけで評価する。記録か上限がなければ `caution` にし、未記録であることを書く（`ok` はツールが通さない）。見込みや試算を評価の根拠にするときは、それを確かめるタスクを起こす。
@@ -74,7 +74,7 @@
 
 ## ゲート
 
-- ゲートの当日に `python3 tools/gate.py --gate <ゲートID>` で `project/gates/<ゲートID>.md` の下書きを作る。1章（その時点の数字）は手で直さない。
+- ゲートの当日に `python3 tools/gate.py --gate <ゲートID>` で `gates/<ゲートID>.md` の下書きを作る。1章（その時点の数字）は手で直さない。
 - 2章（条件ごとの確認と根拠）、3章（`verify_at` がこのゲートの決定の照合）、5章（判断の案）を下書きする。判断は人間が決め、決定記録で確定し、まとめの「判断の決定記録」にIDを書く。
 - `plan.json` のゲートの `status` を変えたら、検証とレポートを回す。
 
@@ -86,9 +86,9 @@
 
 例（`examples/`）とテンプレートそのものには、実在の組織名・人名・業務実績・社内環境を示唆する情報を書かない。例は架空にする。
 
-実プロジェクトの記録（`project/`）には、決めた人の名前を書く（「決める人をはっきりさせる」）。それ以外の個人情報（メールアドレスなど）は書かない。
+実プロジェクトの記録には、決めた人の名前を書く（「決める人をはっきりさせる」）。それ以外の個人情報（メールアドレスなど）は書かない。
 
-どこにも、内部URL、PCの絶対パス、APIキー、トークンを書かない。ファイルの場所は `project/` からの相対パスで、外部の仕組みの記録は番号や題名で書く。記録（`project/`）にURL、絶対パス、メールアドレスがあれば、`tools/validate.py` がエラーにする。公開のURLだけは、`plan.json` の `allowed_url_hosts` にホスト名を足せば書ける。
+どこにも、内部URL、PCの絶対パス、APIキー、トークンを書かない。ファイルの場所は `pm/` からの相対パスで、外部の仕組みの記録は番号や題名で書く。記録にURL、絶対パス、メールアドレスがあれば、`tools/validate.py` がエラーにする。公開のURLだけは、`plan.json` の `allowed_url_hosts` にホスト名を足せば書ける。
 
 ## まだ確かめていないこと
 

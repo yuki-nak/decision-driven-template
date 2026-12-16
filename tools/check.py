@@ -1,7 +1,7 @@
 """索引・検証・レポートを、決まった順に一度で回す。CIが走らない置き場（ローカルのフォルダなど）で使う。
 
 使い方:
-  python3 tools/check.py                             # project/ の索引とレポートを作り直し、検証する
+  python3 tools/check.py                             # 索引とレポートを作り直し、検証する
   python3 tools/check.py --root examples/sample-project
   python3 tools/check.py --check                     # 書かずに、生成物が入力と一致するかだけ確かめる（CIと同じ）
   python3 tools/check.py --strict                    # 警告もエラーとして扱う
