@@ -7,7 +7,7 @@
   4 表示          このスクリプトの固定のテンプレート                    LLMには書かせない
 
 使い方:
-  python3 tools/report.py                            # project/report/ に書く
+  python3 tools/report.py                            # report/ に書く
   python3 tools/report.py --root examples/sample-project
   python3 tools/report.py --check                    # 書かずに、コミット済みのレポートと一致するかを確かめる
   python3 tools/report.py --derive                   # 導出値だけを表示する（判断の欄を書くLLMに渡す）

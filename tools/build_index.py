@@ -1,7 +1,7 @@
 """決定記録（decisions/dr-*.md）の frontmatter から、decisions/index.csv を作り直す。
 
 使い方:
-  python3 tools/build_index.py                       # project/ の index.csv を作り直す
+  python3 tools/build_index.py                       # decisions/index.csv を作り直す
   python3 tools/build_index.py --root examples/sample-project
   python3 tools/build_index.py --check               # 書かずに、コミット済みの index.csv と一致するかだけ確かめる
 

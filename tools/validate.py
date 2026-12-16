@@ -1,7 +1,7 @@
 """決定記録、タスク、成果物WBS、ゲートが、互いに矛盾なくつながっているかを確かめる。
 
 使い方:
-  python3 tools/validate.py                          # project/ を確かめる
+  python3 tools/validate.py                          # このリポジトリの直下の記録を確かめる
   python3 tools/validate.py --root examples/sample-project
   python3 tools/validate.py --strict                 # 警告もエラーとして扱う
 
@@ -27,7 +27,7 @@
              期間がほかのスプリントと重ならないこと、タスクの sprint がスプリントにあること、
              status が「未」でなければ、ゲートと同じく、まとめと判断の決定記録があること
              （スプリントのレビューはゲートとして扱う）
-  書かないもの 記録（.md、.csv、.json。report/ と生成物を除く）に、URL、PCの絶対パス
+  書かないもの 記録（直下の .csv と .json、decisions/、sessions/、gates/、docs/。生成物を除く）に、URL、PCの絶対パス
              （C:\\…、\\\\サーバー\\…、/Users/…、/home/…）、メールアドレスがないこと。
              公開のURLだけは、plan.json の allowed_url_hosts にホスト名を足せば書ける
   ファイル   UTF-8で読めること
@@ -58,14 +58,19 @@ LEAKS = (
 )
 
 
+RECORD_DIRS = ("decisions", "sessions", "gates", "docs")
+
+
 def record_files(root):
-    """記録のファイル（生成物と report/ を除く .md、.csv、.json）。"""
-    for p in sorted(root.rglob("*")):
+    """記録のファイル：直下の .csv と .json、RECORD_DIRS の中の .md、.csv、.json（生成物を除く）。
+    直下の .md（README.md、AGENTS.md など）、tools/、examples/ などは記録ではないので見ない。"""
+    found = [p for p in root.glob("*") if p.suffix.lower() in (".csv", ".json")]
+    for d in RECORD_DIRS:
+        found += [p for p in (root / d).rglob("*") if p.suffix.lower() in TEXT_SUFFIXES]
+    for p in sorted(found):
         rel = p.relative_to(root)
-        if not p.is_file() or p.suffix.lower() not in TEXT_SUFFIXES or rel.parts[0] == "report" \
-                or rel in GENERATED:
-            continue
-        yield p, rel
+        if p.is_file() and rel not in GENERATED:
+            yield p, rel
 
 
 def check_files(root, plan):
@@ -88,7 +93,7 @@ def check_files(root, plan):
             rest = URL_RE.sub("", line)
             for pattern, what in LEAKS:
                 if pattern.search(rest):
-                    errors.append(f"{where}: {what}を書かない（場所は project/ からの相対パスや番号で書く）")
+                    errors.append(f"{where}: {what}を書かない（場所は相対パスや番号で書く）")
     return errors
 
 

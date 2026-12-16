@@ -1,6 +1,6 @@
 """ツールに共通の読み書き。標準ライブラリだけを使う。
 
-プロジェクトのディレクトリ（既定は project/）は、次のファイルを持つ。
+プロジェクトのディレクトリ（既定はこのリポジトリの直下。ふつうは pm/）は、次のファイルを持つ。
 
   decisions/dr-NNNN.md   決定記録（1件1ファイル。正本）
   decisions/index.csv    決定記録の一覧（生成物。tools/build_index.py）
@@ -29,7 +29,7 @@ for _stream in (sys.stdout, sys.stderr):
         pass
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-DEFAULT_ROOT = REPO / "project"
+DEFAULT_ROOT = REPO
 
 DECISION_COLUMNS = [
     "id", "title", "wbs", "category", "status", "owner", "due", "decided_at",
