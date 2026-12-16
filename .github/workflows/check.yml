@@ -20,8 +20,11 @@ jobs:
       - name: project/
         run: python3 tools/check.py --root project --check
       - name: examples/sample-project/
+        if: hashFiles('examples/sample-project/plan.json') != ''
         run: python3 tools/check.py --root examples/sample-project --check --strict
       - name: examples/agile-sample/
+        if: hashFiles('examples/agile-sample/plan.json') != ''
         run: python3 tools/check.py --root examples/agile-sample --check --strict
       - name: tests
+        if: hashFiles('tests/*.py') != ''
         run: python3 -m unittest discover -s tests -v
