@@ -52,7 +52,9 @@ LEAKS = (
     (re.compile(r"(?<![A-Za-z0-9])[A-Za-z]:[\\/][^\s]"), "PCの絶対パス"),
     (re.compile(r"(?<!\\)\\\\[^\\\s]+\\"), "共有フォルダのパス"),
     (re.compile(r"(?<![\w.~])/(?:Users|home)/[^/\s]+"), "PCの絶対パス"),
-    (re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"), "メールアドレス"),
+    (re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*"
+                r"\.(?!(?:png|jpe?g|gif|webp|svg|pdf|md|csv|json|html?|txt|xlsx?|docx?|pptx?)\b)[A-Za-z]{2,}\b"),
+     "メールアドレス"),
 )
 
 
@@ -98,6 +100,11 @@ def validate(root):
     except InputError as e:
         return [str(e)], []
     errors, warnings = check_files(root, plan), []
+
+    # 決定記録のファイル名（dr-NNNN で始まらないものは読まない。写し dr-0003-PC名.md などは黙って読まない）
+    for p in sorted((root / "decisions").glob("*.md")):
+        if p.name != "_template.md" and not re.match(r"dr-\d{4}", p.name):
+            warnings.append(f"decisions/{p.name}: 決定記録として読まない（ファイル名は dr-NNNN.md）")
 
     # WBS
     wbs = {}

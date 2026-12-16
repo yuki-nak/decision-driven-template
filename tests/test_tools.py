@@ -459,6 +459,14 @@ class TestLocalFolder(Sandbox):
                 self.add_line("docs/design.md", line)
                 self.assertTrue(any(what in e for e in self.errors()[0]), line)
 
+    def test_file_names_are_not_mail(self):
+        self.add_line("docs/design.md", "画像は icon@2x.png と logo@3x.webp")
+        self.assertEqual(self.errors()[0], [])
+
+    def test_misnamed_decision_warns(self):
+        shutil.copy(self.root / "decisions" / "dr-0003.md", self.root / "decisions" / "dr-3.md")
+        self.assertTrue(any(w.startswith("decisions/dr-3.md") for w in self.errors()[1]))
+
     def test_relative_paths_pass(self):
         self.add_line("docs/design.md", "結果は docs/requirements.md と sessions/a.md、選択肢 A：B")
         self.assertEqual(self.errors()[0], [])
