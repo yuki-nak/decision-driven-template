@@ -43,9 +43,9 @@ python3 tools/check.py
 ```
 
 - 記録から実装を指すときは、`pm/` からの相対パス（`../src/app.py`）か、コミットやPRの番号で書く。
-- 写したあと、`examples/`、`tests/`、使わない `adapters/` は消してよい。
+- 写したあと、`tests/` と使わない `adapters/` は消してよい。`examples/` は、判断の欄などの書き方の見本として残す。
 - テンプレートの更新を取り込むときは、`tools/`、`AGENTS.md`、`CLAUDE.md`、`docs/guide.md`、`adapters/` を差し替える。記録（上の `decisions/` から `judgments.json` まで）には触らない。
-- 実装と同じGitリポジトリに `pm/` を置くときは、`pm/.github/workflows/check.yml` をリポジトリの直下の `.github/workflows/` に移し、ステップに `working-directory: pm` を足す（GitHub Actions は直下の `.github/` しか読まない）。
+- 実装と同じGitリポジトリに `pm/` を置くときは、`pm/.github/workflows/check.yml` をリポジトリの直下の `.github/workflows/` に移し、ステップに `working-directory: pm` を足し、`if:` の `hashFiles` のパスにも `pm/` を付ける（GitHub Actions は直下の `.github/` しか読まない）。
 
 ## 構成
 

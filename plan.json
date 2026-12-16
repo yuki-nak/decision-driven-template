@@ -6,5 +6,6 @@
   "gates": [],
   "sprints": [],
   "walls": {"quality": "", "delivery": "", "cost": ""},
-  "cost_limit": {"per": "", "amount": null, "kind": ""}
+  "cost_limit": {"per": "", "amount": null, "kind": ""},
+  "allowed_url_hosts": []
 }
