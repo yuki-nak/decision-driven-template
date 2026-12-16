@@ -21,10 +21,10 @@ import pathlib
 import re
 import sys
 
-# 端末やパイプの文字コードで表せない文字があっても、出力で止まらないようにする
+# 出力をUTF-8にする（Windowsでパイプに流すと、既定はUTF-8でないため）
 for _stream in (sys.stdout, sys.stderr):
     try:
-        _stream.reconfigure(errors="backslashreplace")
+        _stream.reconfigure(encoding="utf-8")
     except (AttributeError, ValueError):
         pass
 
@@ -88,8 +88,10 @@ def list_value(value):
 
 
 def load_decision_files(root):
-    """(ファイル名, frontmatter) の一覧を、ファイル名の順に返す。"""
-    return [(p.name, frontmatter(p)) for p in sorted((root / "decisions").glob("dr-*.md"))]
+    """(ファイル名, frontmatter) の一覧を、ファイル名の順に返す。読むのは dr-NNNN.md だけ。
+    それ以外の名前（同期の競合などでできた写し）は、正本ではないので読まない。"""
+    return [(p.name, frontmatter(p)) for p in sorted((root / "decisions").glob("dr-*.md"))
+            if re.fullmatch(r"dr-\d{4}\.md", p.name)]
 
 
 def decision_row(fm, filename):
